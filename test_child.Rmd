@@ -1,8 +1,0 @@
----
-title: "Test Child"  # REMOVE YAML header!
----
-
-## This is from test_child.Rmd
-
-```{r child-chunk, echo=TRUE, include=TRUE}
-print("Hello from test_child.Rmd!")
