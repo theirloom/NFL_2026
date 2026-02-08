@@ -1,0 +1,93 @@
+```{r pass-plots, include=TRUE}
+print(ggplot(pass_success, aes(x = yardline_100, y = completion_rate)) + # PRINT PLOT 1
+  geom_line() +
+  geom_smooth(method = "loess", se = FALSE) +
+  labs(title = "Pass Completion Rate vs. Yardline", x = "Yardline", y = "Completion Rate") +
+  scale_x_reverse() +
+  theme_bw() +
+  facet_wrap(~ posteam))
+
+print(ggplot(pass_yards, aes(x = factor(yardline_group), y = yards_gained)) + # PRINT PLOT 2
+  geom_boxplot() +
+  geom_point(aes(y = avg_yards), color = "red", shape = 16, size = 3) +
+  labs(title = "Yards Gained Distribution by Yardline Group", x = "Yardline Group (10-yard increments)", y = "Yards Gained") +
+  scale_x_discrete(labels = paste0((0:9)*10, "-", (1:10)*10)) +
+  theme_bw() +
+  facet_wrap(~ posteam))
+
+print(ggplot(pass_length_location, aes(x = yardline_100, y = proportion, fill = interaction(pass_length, pass_location))) + # PRINT PLOT 3
+  geom_area() +
+  labs(title = "Pass Length and Location vs. Yardline", x = "Yardline", y = "Proportion", fill = "Pass Type") +
+  scale_x_reverse() +
+  theme_bw() +
+  facet_wrap(~ posteam))
+
+
+# Filter for KC and PHI *BEFORE* calculating win/loss data (already moved above)
+
+print(ggplot(pass_success, aes(x = yardline_100, y = completion_rate)) + # PRINT PLOT 4
+  geom_line() +
+  geom_smooth(method = "loess", se = FALSE) +
+  labs(title = "Pass Completion Rate vs. Yardline (KC vs. PHI)", x = "Yardline", y = "Completion Rate") +
+  scale_x_reverse() +
+  theme_bw() +
+  facet_wrap(~ posteam))
+
+print(ggplot(pass_yards, aes(x = factor(yardline_group), y = yards_gained)) + # PRINT PLOT 5
+  geom_boxplot() +
+  geom_point(aes(y = avg_yards), color = "red", shape = 16, size = 3) +
+  labs(title = "Yards Gained Distribution by Yardline Group (KC vs. PHI)", x = "Yardline Group (10-yard increments)", y = "Yards Gained") +
+  scale_x_discrete(labels = paste0((0:9)*10, "-", (1:10)*10)) +
+  theme_bw() +
+  facet_wrap(~ posteam))
+
+print(ggplot(pass_length_location, aes(x = yardline_100, y = proportion, fill = interaction(pass_length, pass_location))) + # PRINT PLOT 6
+  geom_area() +
+  labs(title = "Pass Length and Location vs. Yardline (KC vs. PHI)", x = "Yardline", y = "Proportion", fill = "Pass Type") +
+  scale_x_reverse() +
+  theme_bw() +
+  facet_wrap(~ posteam))
+
+print(ggplot(pass_comp_location, aes(x = pass_location, y = completion_rate, fill = pass_length)) + # PRINT PLOT 7
+  geom_col(position = "dodge") +  # Use geom_col for bar chart
+  labs(
+    title = "Completions vs. Pass Location and Length (KC vs. PHI)",
+    x = "Pass Location",
+    y = "Completion Rate",
+    fill = "Pass Length"
+  ) +
+  theme_bw() +
+  facet_wrap(~ posteam))  # Facet by team
+
+# This is essentially the same data, just rearranged for plotting
+print(ggplot(pass_comp_location, aes(x = pass_length, y = completion_rate, fill = pass_location)) + # PRINT PLOT 8
+  geom_col(position = "dodge") +
+  labs(
+    title = "Completions vs. Pass Length and Location (KC vs. PHI)",
+    x = "Pass Length",
+    y = "Completion Rate",
+    fill = "Pass Location"
+  ) +
+  theme_bw() +
+  facet_wrap(~ posteam))
+
+
+print(ggplot(pass_comp_location_receiver, aes(x = pass_location, y = completion_rate)) + # PRINT PLOT 9
+  geom_col(position = "dodge") +
+  labs(
+    title = "Completions vs. Pass Location by Receiver (KC vs. PHI)",
+    x = "Pass Location",
+    y = "Completion Rate"
+  ) +
+  theme_bw() +
+  facet_wrap(~ posteam + receiver)) # Corrected: receiver
+
+print(ggplot(pass_comp_length_receiver, aes(x = pass_length, y = completion_rate)) + # PRINT PLOT 10
+    geom_col(position = "dodge") +
+    labs(
+      title = "Completions vs. Pass Length by Receiver (KC vs. PHI)",
+      x = "Pass Length",
+      y = "Completion Rate"
+    ) +
+    theme_bw() +
+    facet_wrap(~ posteam + receiver)) # Corrected: receiver

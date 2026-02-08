@@ -1,0 +1,4 @@
+```{r data-processing, include=TRUE, echo=TRUE}
+print("--- START of data_prep.Rmd DATA PROCESSING CHUNK ---")
+print("Hello from inside data_prep.rmd!")
+print("--- END of data_prep.Rmd DATA PROCESSING CHUNK ---")

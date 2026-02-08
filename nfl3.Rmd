@@ -1,0 +1,345 @@
+---
+title: "NFL Pass Analysis by Team"
+author: "Your Name"
+date: "October 27, 2023"
+output: html_document
+---
+
+```{r setup, include=TRUE}
+knitr::opts_chunk$set(echo = FALSE,
+                     include = TRUE, # Explicitly include outputs
+                     message = TRUE, # Explicitly show messages (default)
+                     warning = TRUE, # Explicitly show warnings (default)
+                     error = TRUE,   # Keep error handling as stop and show error (as was previously set)
+                     fig.width = 10,
+                     fig.height = 6,
+                     dpi = 300)
+library(dplyr)
+library(ggplot2)
+library(readr)
+library(purrr)
+player_stats <- read_rds("player_stats.rds")
+season_data <- read_rds("nfl_2024.rds") # Replace with your RDS file name
+library(dplyr)
+library(tidyr)
+
+# Define the positions
+positions <- c("QB", "TE", "P", "FS", "FB", "WR", "RB", "CB", "T", "SS", "OLB", "DE", "MLB", "G", "ILB")
+
+# Function to safely calculate the mean of a column, handling missing columns and NA values
+safe_mean <- function(column, data) {
+  if (column %in% colnames(data)) {
+    return(mean(data[[column]], na.rm = TRUE))
+  } else {
+    return(NA)
+  }
+}
+
+# Function to summarize stats for a given position
+summarize_position_stats <- function(pos_data) {
+  pos_data %>%
+    group_by(recent_team, player_display_name, position) %>%  # Group by team, player, and position
+    summarise(
+      avg_fantasy_points = safe_mean("fantasy_points", pos_data),
+      avg_passing_yards = safe_mean("passing_yards", pos_data),
+      avg_passing_tds = safe_mean("passing_tds", pos_data),
+      avg_interceptions = safe_mean("interceptions", pos_data),
+      avg_completions = safe_mean("completions", pos_data),
+      avg_attempts = safe_mean("attempts", pos_data),
+      avg_rushing_yards = safe_mean("rushing_yards", pos_data),
+      avg_receiving_yards = safe_mean("receiving_yards", pos_data),
+      avg_receptions = safe_mean("receptions", pos_data),
+      avg_sacks = safe_mean("sacks", pos_data),
+      avg_sack_yards = safe_mean("sack_yards", pos_data),
+      avg_targets = safe_mean("targets", pos_data),
+      avg_tackles = safe_mean("tackles", pos_data),
+      avg_pass_breakups = safe_mean("pass_breakups", pos_data),
+      avg_fumbles = safe_mean("fumbles", pos_data),
+      avg_punt_average = safe_mean("punt_average", pos_data),
+      .groups = "drop"
+    )
+}
+
+# Loop through each position and summarize stats
+position_summaries <- lapply(positions, function(pos) {
+  player_stats %>%
+    filter(position == pos) %>%
+    summarize_position_stats()
+})
+
+# Combine all position summaries into one data frame
+final_summary <- bind_rows(position_summaries)
+
+# Reshape the data into tidy format (long format)
+tidy_summary <- final_summary %>%
+  pivot_longer(cols = starts_with("avg_"),
+               names_to = "metric",
+               values_to = "stats") %>%
+  rename(team = recent_team, player = player_display_name)
+
+# Display the tidy dataframe
+print(tidy_summary%>%arrange(metric))
+
+
+library(dplyr)
+library(tidyr)
+
+# Define the positions
+positions <- c("QB", "TE", "P", "FS", "FB", "WR", "RB", "CB", "T", "SS", "OLB", "DE", "MLB", "G", "ILB")
+
+# Function to safely calculate the mean of a column, handling missing columns and NA values
+safe_mean <- function(column, data) {
+  if (column %in% colnames(data)) {
+    return(mean(data[[column]], na.rm = TRUE))
+  } else {
+    return(NA)
+  }
+}
+
+# Function to summarize stats for a given position (revised)
+summarize_position_stats <- function(pos_data) {
+  pos_data %>%
+    group_by(player_display_name) %>%  # Group by player
+    summarise(
+      recent_team = first(recent_team),  # Take the first recent_team value
+      position = first(position),  # Take the first position value
+      avg_fantasy_points = safe_mean("fantasy_points", cur_data()),
+      avg_passing_yards = safe_mean("passing_yards", cur_data()),
+      avg_passing_tds = safe_mean("passing_tds", cur_data()),
+      avg_interceptions = safe_mean("interceptions", cur_data()),
+      avg_completions = safe_mean("completions", cur_data()),
+      avg_attempts = safe_mean("attempts", cur_data()),
+      avg_rushing_yards = safe_mean("rushing_yards", cur_data()),
+      avg_receiving_yards = safe_mean("receiving_yards", cur_data()),
+      avg_receptions = safe_mean("receptions", cur_data()),
+      avg_sacks = safe_mean("sacks", cur_data()),
+      avg_sack_yards = safe_mean("sack_yards", cur_data()),
+      avg_targets = safe_mean("targets", cur_data()),
+      avg_tackles = safe_mean("tackles", cur_data()),
+      avg_pass_breakups = safe_mean("pass_breakups", cur_data()),
+      avg_fumbles = safe_mean("fumbles", cur_data()),
+      avg_punt_average = safe_mean("punt_average", cur_data()),
+      .groups = "drop"
+    )
+}
+
+# Loop through each position and summarize stats
+position_summaries <- lapply(positions, function(pos) {
+  player_stats %>%
+    filter(position == pos) %>%
+    summarize_position_stats()
+})
+## Warning: There was 1 warning in `summarise()`.
+## ℹ In argument: `avg_fantasy_points = safe_mean("fantasy_points", cur_data())`.
+## ℹ In group 1: `player_display_name = "Aaron Rodgers"`.
+## Caused by warning:
+## ! `cur_data()` was deprecated in dplyr 1.1.0.
+## ℹ Please use `pick()` instead.
+# Combine all position summaries into one data frame
+final_summary <- bind_rows(position_summaries)
+
+# Reshape the data into tidy format (long format)
+tidy_summary <- final_summary %>%
+  pivot_longer(cols = starts_with("avg_"),
+               names_to = "metric",
+               values_to = "stats") %>%
+  rename(team = recent_team, player = player_display_name)
+
+# Display the tidy dataframe
+print(tidy_summary)
+
+
+library(dplyr)
+library(tidyr)
+
+# Define the positions
+positions <- c("QB", "TE", "P", "FS", "FB", "WR", "RB", "CB", "T", "SS", "OLB", "DE", "MLB", "G", "ILB")
+
+# Function to safely calculate the mean of a column, handling missing columns and NA values
+safe_mean <- function(column, data) {
+  if (column %in% colnames(data)) {
+    return(mean(data[[column]], na.rm = TRUE))
+  } else {
+    return(NA)
+  }
+}
+
+# Function to summarize stats for a given position (revised for team summaries)
+summarize_position_stats <- function(pos_data) {
+  pos_data %>%
+    group_by(recent_team, position) %>%  # Group by team and position
+    summarise(
+      avg_fantasy_points = safe_mean("fantasy_points", cur_data()),
+      avg_passing_yards = safe_mean("passing_yards", cur_data()),
+      avg_passing_tds = safe_mean("passing_tds", cur_data()),
+      avg_interceptions = safe_mean("interceptions", cur_data()),
+      avg_completions = safe_mean("completions", cur_data()),
+      avg_attempts = safe_mean("attempts", cur_data()),
+      avg_rushing_yards = safe_mean("rushing_yards", cur_data()),
+      avg_receiving_yards = safe_mean("receiving_yards", cur_data()),
+      avg_receptions = safe_mean("receptions", cur_data()),
+      avg_sacks = safe_mean("sacks", cur_data()),
+      avg_sack_yards = safe_mean("sack_yards", cur_data()),
+      avg_targets = safe_mean("targets", cur_data()),
+      avg_tackles = safe_mean("tackles", cur_data()),
+      avg_pass_breakups = safe_mean("pass_breakups", cur_data()),
+      avg_fumbles = safe_mean("fumbles", cur_data()),
+      avg_punt_average = safe_mean("punt_average", cur_data()),
+      .groups = "drop"
+    )
+}
+
+# Loop through each position and summarize stats
+position_summaries <- lapply(positions, function(pos) {
+  player_stats %>%
+    filter(position == pos) %>%
+    summarize_position_stats()
+})
+
+# Combine all position summaries into one data frame
+final_summary <- bind_rows(position_summaries)
+
+# Reshape the data into tidy format (long format)
+tidy_summary_team <- final_summary %>%
+  pivot_longer(cols = starts_with("avg_"),
+               names_to = "metric",
+               values_to = "stats") %>%
+  rename(team = recent_team)
+
+# Display the tidy dataframe
+print(tidy_summary_team)
+
+
+library(dplyr)
+library(tidyr)
+
+# Define the positions
+positions <- c("QB", "TE", "P", "FS", "FB", "WR", "RB", "CB", "T", "SS", "OLB", "DE", "MLB", "G", "ILB")
+
+# Function to safely calculate the mean of a column, handling missing columns and NA values
+safe_mean <- function(column, data) {
+  if (column %in% colnames(data)) {
+    return(mean(data[[column]], na.rm = TRUE))
+  } else {
+    return(NA)
+  }
+}
+
+# Function to summarize stats for a given position (revised for position summaries)
+summarize_position_stats <- function(pos_data) {
+  pos_data %>%
+    group_by(position) %>%  # Group by position only
+    summarise(
+      avg_fantasy_points = safe_mean("fantasy_points", cur_data()),
+      avg_passing_yards = safe_mean("passing_yards", cur_data()),
+      avg_passing_tds = safe_mean("passing_tds", cur_data()),
+      avg_interceptions = safe_mean("interceptions", cur_data()),
+      avg_completions = safe_mean("completions", cur_data()),
+      avg_attempts = safe_mean("attempts", cur_data()),
+      avg_rushing_yards = safe_mean("rushing_yards", cur_data()),
+      avg_receiving_yards = safe_mean("receiving_yards", cur_data()),
+      avg_receptions = safe_mean("receptions", cur_data()),
+      avg_sacks = safe_mean("sacks", cur_data()),
+      avg_sack_yards = safe_mean("sack_yards", cur_data()),
+      avg_targets = safe_mean("targets", cur_data()),
+      avg_tackles = safe_mean("tackles", cur_data()),
+      avg_pass_breakups = safe_mean("pass_breakups", cur_data()),
+      avg_fumbles = safe_mean("fumbles", cur_data()),
+      avg_punt_average = safe_mean("punt_average", cur_data()),
+      .groups = "drop"
+    )
+}
+
+# Loop through each position and summarize stats
+position_summaries <- lapply(positions, function(pos) {
+  player_stats %>%
+    filter(position == pos) %>%
+    summarize_position_stats()
+})
+
+# Combine all position summaries into one data frame
+final_summary <- bind_rows(position_summaries)
+
+# Reshape the data into tidy format (long format)
+tidy_summary_position <- final_summary %>%
+  pivot_longer(cols = starts_with("avg_"),
+               names_to = "metric",
+               values_to = "stats")
+
+# Display the tidy dataframe
+print(tidy_summary_position)
+print(head(tidy_summary_position)) # ADDED: Print head of tidy_summary_position for debugging
+
+# Calculate player deviations from team and league averages
+player_deviations <- tidy_summary %>%
+  filter(team %in% c("KC", "PHI")) %>%
+  left_join(tidy_summary_team, by = c("team", "position", "metric"), suffix = c("_player", "_team")) %>%
+  left_join(tidy_summary_position %>% select(position, metric, stats), by = c("position", "metric")) %>% # Join and SELECT stats
+  rename(stats_league = stats) %>% # Explicitly rename stats to stats_league
+  mutate(
+    team_deviation = stats_player - stats_team,
+    league_deviation = stats_player - stats_league
+  ) %>%
+  filter(!is.na(stats_player)) %>%
+  group_by(metric, position) %>%
+  mutate(
+    scaled_league_delta = (stats_player - stats_league) / sd(stats_league, na.rm = TRUE)
+  ) %>%
+  ungroup()
+# Print the player deviations
+print(player_deviations)
+
+
+pass <- season_data %>%
+  select(posteam, defteam, yardline_100, yards_gained, yards_after_catch, play_type, pass, pass_length, pass_attempt, pass_location)
+
+# 1. Determine game winners (as before)
+game_results <- season_data %>%
+  group_by(game_id, home_team, away_team) %>%
+  summarize(
+    home_score = max(total_home_score, na.rm=TRUE),
+    away_score = max(total_away_score, na.rm=TRUE),
+  .groups = "drop"
+  ) %>%
+  mutate(
+    home_win = ifelse(home_score > away_score, 1, 0),
+    away_win = ifelse(away_score > home_score, 1, 0)
+  )
+
+# 2. Aggregate wins and losses by team (as before)
+team_records <- game_results %>%
+  group_by(home_team) %>%
+  summarize(
+    home_wins = sum(home_win, na.rm=TRUE),
+    home_losses = sum(1 - home_win, na.rm=TRUE),
+  .groups = "drop"
+  ) %>%
+  rename(team = home_team) %>%
+  bind_rows(
+    game_results %>%
+      group_by(away_team) %>%
+      summarize(
+        away_wins = sum(away_win, na.rm=TRUE),
+        away_losses = sum(1 - away_win, na.rm=TRUE),
+      .groups = "drop"
+      ) %>%
+      rename(team = away_team)
+  ) %>%
+  group_by(team) %>%
+  summarize(
+    wins = sum(home_wins, away_wins, na.rm=TRUE),
+    losses = sum(home_losses, away_losses, na.rm=TRUE),
+  .groups = "drop"
+  )
+
+# Join win/loss data to pass data
+pass <- pass %>%
+  left_join(team_records, by = c("posteam" = "team"))  # Correct join by posteam
+
+# Order teams by wins (descending) - This is the key change!
+team_order <- team_records %>%
+  arrange(desc(wins)) %>%
+  pull(team)
+
+# Convert posteam to a factor with the desired order - This is the other key change!
+pass$posteam <- factor(pass$posteam, levels = team_order)

@@ -1,0 +1,16 @@
+```{r, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE,
+                     include = FALSE, # Set to FALSE as this is just setup
+                     message = TRUE,
+                     warning = TRUE,
+                     error = TRUE,
+                     fig.width = 10,
+                     fig.height = 6,
+                     dpi = 300)
+library(dplyr)
+library(ggplot2)
+library(readr)
+library(purrr)
+library(tidyr)
+player_stats <- read_rds("player_stats.rds")
+season_data <- read_rds("nfl_2024.rds") # Replace with your RDS file name

@@ -1,0 +1,12 @@
+---
+title: "Minimal Main Rmd Test - Step 2"
+author: "Your Name"
+date: "October 27, 2023"
+output: html_document
+---
+
+## Including setup.Rmd and data_prep.Rmd
+
+<p>Running setup and data prep...</p>
+
+```{r setup-child, child="setup.rmd"}
