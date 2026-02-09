@@ -336,6 +336,59 @@ else:
 # ==========================================
 # 5. Decision Tree
 # ==========================================
+print("\n--- Decision Tree (Victory Scenarios) ---")
+if HAS_SKLEARN:
+    try:
+        # expanded synthetic data for a more interesting tree
+        scenario_data = {
+            'victory':          [1, 1, 0, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 1, 0, 0, 1, 0],
+            'score_diff':       [7, 3, -7, -14, 10, -3, 14, -10, 21, -21, 3, -3, 7, 0, -7, -10, -3, 3],
+            'epa_per_dropback': [0.15, 0.25, -0.05, -0.20, 0.30, 0.05, 0.40, -0.15, 0.50, -0.30, 0.10, -0.10, 0.20, 0.30, -0.20, -0.10, 0.40, -0.30],
+            'sacks_taken':      [1, 2, 4, 5, 0, 3, 1, 4, 0, 6, 2, 3, 1, 1, 5, 4, 0, 5],
+            'turnover_margin':  [1, 0, -1, -2, 2, 0, 3, -1, 1, -3, 0, -1, 1, 1, -2, -1, 2, -2]
+        }
+        
+        df_tree = pd.DataFrame(scenario_data)
+        X = df_tree.drop('victory', axis=1)
+        y = df_tree['victory']
+
+        # Increase depth slightly to allow for more nuance
+        clf = DecisionTreeClassifier(max_depth=3, random_state=42, min_samples_leaf=2) 
+        clf.fit(X, y)
+
+        current_scenario = pd.DataFrame([{
+            'score_diff': 0,
+            'epa_per_dropback': 0.10,
+            'sacks_taken': 3,
+            'turnover_margin': 0
+        }])
+
+        prediction = clf.predict(current_scenario)
+        prob = clf.predict_proba(current_scenario)
+
+        print(f"\nScenario Prediction (Score: 0, EPA: 0.10, Sacks: 3, Margin: 0):")
+        print(f"Outcome: {'Victory' if prediction[0] == 1 else 'Defeat'}")
+        print(f"Confidence: {prob[0][prediction[0]]:.2f}")
+
+        # Polished Visualization
+        plt.figure(figsize=(16, 10), dpi=300) 
+        plot_tree(clf, 
+                  feature_names=X.columns, 
+                  class_names=['Defeat', 'Victory'], 
+                  filled=True, 
+                  rounded=True, 
+                  fontsize=12,
+                  impurity=False) 
+        plt.title("Super Bowl LX Victory Path: Critical Thresholds", fontsize=16, fontweight='bold')
+        plt.tight_layout()
+        plt.savefig('victory_decision_tree_2026.png')
+        print("Saved detailed decision tree plot to 'victory_decision_tree_2026.png'")
+    except Exception as e:
+        print(f"Tree logic failed: {e}")
+else:
+    print("Skipping Decision Tree (sklearn missing).")
+
+
 # ==========================================
 # 6. Advanced Analytics (Phase 2)
 # ==========================================
